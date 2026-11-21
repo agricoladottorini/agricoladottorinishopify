@@ -145,9 +145,10 @@
         "label": "L'olio",
         "heading": "Il nostro extra vergine.",
         "text": "Un solo blend, tre olive umbre: ognuna porta la sua parte.",
+        "cultivar_anchor": "terra",
         "products": [
           "bottiglia-500ml",
-          "latta-2l",
+          "latta-3l",
           "latta-5l"
         ],
         "image_fit": "cover",
@@ -168,14 +169,12 @@
         "all_label": "Vai a tutti i prodotti",
         "all_link": "",
         "anchor": "oli",
-        "background": "d-bg--base",
-        "cultivar_anchor": "terra"
+        "background": "d-bg--base"
       }
     },
     "convivia": {
       "type": "dottorini-convivia",
       "settings": {
-        "image": "shopify://shop_images/convivia-tavola-in-giardino.jpg",
         "label": "Convivia",
         "eyebrow": "Dalla collina alla tavola",
         "heading": "Convivia\nHome Restaurant",
@@ -183,6 +182,7 @@
         "text": "Un home restaurant dove i piatti raccontano il territorio. Il modo più vero per conoscere il nostro olio è assaggiarlo dove nasce.",
         "link_label": "Visita Convivia",
         "link": "https://conviviarestaurant.it/",
+        "image": "shopify://shop_images/convivia-tavola-in-giardino.jpg",
         "line_color": "#e0966f",
         "anchor": "convivia",
         "background": "d-bg--tint"
