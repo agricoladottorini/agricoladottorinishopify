@@ -270,11 +270,11 @@ product image's focal point, so the owner can reframe a photo in admin
 | Product | Handle | Price | Photo |
 | --- | --- | --- | --- |
 | Bottiglia 0,5 L | `bottiglia-500ml` | 15 € | `16A2840.jpg`, focal point low so the bottle sits higher in the card |
-| Latta 2 L | `latta-2l` | 45 € | `16A2852.jpg` (the squat tin) |
-| Latta 5 L | `latta-5l` (was `latta-3l`, redirected) | 75 € | `16A2854.jpg` (the tall tin) |
+| Latta 3 L | `latta-3l` (was `latta-2l`, redirected; November 2026 the owner corrected the size) | 45 € | `16A2852.jpg` (the squat tin) |
+| Latta 5 L | `latta-5l` (its old `latta-3l` redirect is now shadowed by the 3 L tin) | 75 € | `16A2854.jpg` (the tall tin) |
 | Confezione Convivia | `confezione-convivia` | 100 € | none yet |
 
-Names follow "Bottiglia 0,5 L" / "Latta 2 L": decimal comma, a space before
+Names follow "Bottiglia 0,5 L" / "Latta 3 L": decimal comma, a space before
 the unit, capital L. Renaming a handle in admin makes Shopify commit the new
 handle into `templates/index.json` and `collection.json` by itself.
 

@@ -142,7 +142,7 @@ THEME = {
 OTHER = {
     ('PRODUCT', 'title', 'Confezione Convivia'): 'Convivia gift box',
     ('PRODUCT', 'title', 'Bottiglia 0,5 L'): '0.5 L bottle',
-    ('PRODUCT', 'title', 'Latta 2 L'): '2 L tin',
+    ('PRODUCT', 'title', 'Latta 3 L'): '3 L tin',
     ('PRODUCT', 'title', 'Latta 5 L'): '5 L tin',
     ('PAGE', 'title', 'Museo della Civiltà Contadina'): 'Museum of Rural Life',
     ('PAGE', 'meta_title', 'Piccolo Museo della Civiltà Contadina a Collazzone'): 'Small Museum of Rural Life in Collazzone, Umbria',
