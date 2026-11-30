@@ -1,0 +1,503 @@
+{% comment %}
+  Product page for the Convivia gift voucher (template product.buono-convivia).
+  The product has one option, "Valore", with one variant per amount
+  (20 to 400 € in 10 € steps). Instead of a list of 39 swatches the shopper
+  gets a big amount with − / + and a few quick amounts; the script maps the
+  chosen amount to the variant id. Recipient, sender and message travel as
+  line item properties, so they show in the cart, the order and the email.
+  The voucher itself is sent by hand after the order.
+{% endcomment %}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign start_variant = variant
+  assign preset_default = section.settings.default_amount | times: 100
+  for v in product.variants
+    if v.price == preset_default
+      assign start_variant = v
+    endif
+  endfor
+  assign image = product.featured_media
+-%}
+
+<div class="buono section-space section-space--flush-top">
+  <div class="buono__media">
+    {% if image %}
+      {%- assign focal = image.presentation.focal_point | default: '50% 50%' -%}
+      {%- assign buono_position = 'object-position: ' | append: focal -%}
+      {{
+        image
+        | image_url: width: 1600
+        | image_tag:
+          widths: '600, 900, 1200, 1600',
+          sizes: '(min-width: 900px) 55vw, 100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: image.alt,
+          style: buono_position
+      }}
+    {% else %}
+      {{ 'image' | placeholder_svg_tag: 'buono__placeholder' }}
+    {% endif %}
+    <span class="buono__badge">{{ section.settings.badge }}</span>
+  </div>
+
+  <div class="buono__info">
+    {% if section.settings.eyebrow != blank %}
+      <p class="buono__eyebrow">{{ section.settings.eyebrow }}</p>
+    {% endif %}
+    <h1 class="buono__title">{{ product.title }}</h1>
+
+    {% if product.description != blank %}
+      <div class="buono__description">{{ product.description }}</div>
+    {% endif %}
+
+    <quick-add
+      class="quick-add quick-add--wide"
+      data-add-url="{{ routes.cart_add_url }}"
+      data-added="{{ section.settings.added_label | escape }}"
+      data-error="{{ section.settings.error_label | escape }}"
+    >
+      {% form 'product', product, class: 'buono__form' %}
+        <buono-picker class="buono__picker">
+          <script type="application/json" data-variants>
+            [
+              {%- for v in product.variants -%}
+                {"id": {{ v.id }}, "price": {{ v.price }}, "available": {{ v.available }}}
+                {%- unless forloop.last %},{% endunless -%}
+              {%- endfor -%}
+            ]
+          </script>
+          <input type="hidden" name="id" value="{{ start_variant.id }}" data-variant-id>
+          <input type="hidden" name="quantity" value="1">
+
+          <p class="buono__label" id="buono-amount-label">{{ section.settings.amount_label }}</p>
+          <div class="buono__amount" role="group" aria-labelledby="buono-amount-label">
+            <button type="button" class="buono__step" data-step="-1" aria-label="{{ section.settings.less_label | escape }}">
+              <span aria-hidden="true">&minus;</span>
+            </button>
+            <output class="buono__value" aria-live="polite" data-value>
+              {{- start_variant.price | money_without_trailing_zeros -}}
+            </output>
+            <button type="button" class="buono__step" data-step="1" aria-label="{{ section.settings.more_label | escape }}">
+              <span aria-hidden="true">+</span>
+            </button>
+          </div>
+
+          {%- assign presets = section.settings.presets | split: ',' -%}
+          {% if presets.size > 0 %}
+            <div class="buono__presets">
+              {% for preset in presets %}
+                {%- assign amount = preset | strip | plus: 0 -%}
+                {% if amount > 0 %}
+                  <button type="button" class="buono__preset" data-preset="{{ amount | times: 100 }}">
+                    {{- amount | times: 100 | money_without_trailing_zeros -}}
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if section.settings.hint != blank %}
+            <p class="buono__hint">{{ section.settings.hint }}</p>
+          {% endif %}
+        </buono-picker>
+
+        <fieldset class="buono__fields">
+          <legend class="buono__label">{{ section.settings.fields_label }}</legend>
+          <label class="buono__field">
+            <span>{{ section.settings.to_label }}</span>
+            <input type="text" name="properties[{{ section.settings.to_label | escape }}]" maxlength="60" autocomplete="off">
+          </label>
+          <label class="buono__field">
+            <span>{{ section.settings.from_label }}</span>
+            <input type="text" name="properties[{{ section.settings.from_label | escape }}]" maxlength="60" autocomplete="name">
+          </label>
+          <label class="buono__field buono__field--wide">
+            <span>{{ section.settings.message_label }}</span>
+            <textarea name="properties[{{ section.settings.message_label | escape }}]" rows="3" maxlength="300"></textarea>
+          </label>
+        </fieldset>
+
+        <button type="submit" class="button product__submit buono__submit"{% unless start_variant.available %} disabled{% endunless %}>
+          <span>{{ section.settings.add_label }}</span>
+          <span class="product__submit-price" data-submit-price>{{ start_variant.price | money_with_currency }}</span>
+        </button>
+      {% endform %}
+
+      <p class="product__status" role="status" data-quick-add-status></p>
+    </quick-add>
+
+    {% if section.settings.how_text != blank %}
+      <aside class="buono__how">
+        {% if section.settings.how_title != blank %}
+          <p class="buono__how-title">{{ section.settings.how_title }}</p>
+        {% endif %}
+        <div class="buono__how-text">{{ section.settings.how_text }}</div>
+        {% if section.settings.link_label != blank and section.settings.link != blank %}
+          <a
+            class="buono__how-link"
+            href="{% render 'localized-url', url: section.settings.link %}"
+            {% if section.settings.link contains '://' %}
+              target="_blank" rel="noopener"
+            {% endif %}
+          >
+            {{- section.settings.link_label }} <span aria-hidden="true">&rarr;</span>
+          </a>
+        {% endif %}
+      </aside>
+    {% endif %}
+  </div>
+</div>
+
+{% render 'quick-add' %}
+
+{% stylesheet %}
+  .buono {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .buono__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    background-color: var(--color-surface);
+  }
+
+  .buono__media img,
+  .buono__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .buono__badge {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background-color: #b05c3a;
+    color: var(--color-background);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .buono__eyebrow {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #b05c3a;
+  }
+
+  .buono__title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+  }
+
+  .buono__description {
+    max-width: 46ch;
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+
+  .buono__form {
+    display: grid;
+    gap: 1.75rem;
+    margin-top: 2rem;
+  }
+
+  .buono__label {
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .buono__amount {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-surface-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+  }
+
+  .buono__step {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease-out), opacity 0.3s var(--ease-out);
+  }
+
+  .buono__step:hover {
+    background-color: var(--color-accent);
+  }
+
+  .buono__step[disabled] {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .buono__value {
+    font-family: var(--font-heading--family);
+    font-size: clamp(2.25rem, 6vw, 3.25rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .buono__presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+  }
+
+  .buono__preset {
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--color-surface-strong);
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+  }
+
+  .buono__preset:hover,
+  .buono__preset[aria-pressed='true'] {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .buono__hint {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .buono__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .buono__fields legend {
+    padding: 0;
+  }
+
+  .buono__field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+  }
+
+  .buono__field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .buono__field input,
+  .buono__field textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--color-surface-strong);
+    border-radius: 10px;
+    background-color: var(--color-surface);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+
+  .buono__field input:focus,
+  .buono__field textarea:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .buono__submit {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .buono__how {
+    margin-top: 2rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-media);
+    background-color: #b05c3a;
+    color: var(--color-background);
+  }
+
+  .buono__how-title {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-accent--family);
+    font-size: 1.375rem;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .buono__how-text {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .buono__how-text p + p {
+    margin-top: 0.5rem;
+  }
+
+  .buono__how-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    color: inherit;
+    font-weight: 500;
+  }
+
+  @media (max-width: 599px) {
+    .buono__fields {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .buono {
+      grid-template-columns: 7fr 5fr;
+      align-items: start;
+    }
+
+    .buono__media {
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class BuonoPicker extends HTMLElement {
+    connectedCallback() {
+      try {
+        this.variants = JSON.parse(this.querySelector('[data-variants]').textContent)
+          .filter((v) => v.available)
+          .sort((a, b) => a.price - b.price);
+      } catch (error) {
+        return;
+      }
+      if (!this.variants.length) return;
+
+      this.idInput = this.querySelector('[data-variant-id]');
+      this.output = this.querySelector('[data-value]');
+      this.steps = [...this.querySelectorAll('[data-step]')];
+      this.presets = [...this.querySelectorAll('[data-preset]')];
+      this.form = this.closest('form');
+      this.price = this.form?.querySelector('[data-submit-price]');
+      this.format = new Intl.NumberFormat(document.documentElement.lang || 'it', {
+        style: 'currency',
+        currency: window.Shopify?.currency?.active || 'EUR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      });
+
+      const start = this.variants.findIndex((v) => String(v.id) === this.idInput.value);
+      this.index = start < 0 ? 0 : start;
+
+      this.steps.forEach((button) =>
+        button.addEventListener('click', () => this.go(this.index + Number(button.dataset.step)))
+      );
+      this.presets.forEach((button) =>
+        button.addEventListener('click', () => {
+          const index = this.variants.findIndex((v) => v.price === Number(button.dataset.preset));
+          if (index >= 0) this.go(index);
+        })
+      );
+      this.render();
+    }
+
+    go(index) {
+      this.index = Math.max(0, Math.min(this.variants.length - 1, index));
+      this.render();
+    }
+
+    render() {
+      const variant = this.variants[this.index];
+      const text = this.format.format(variant.price / 100);
+      this.idInput.value = variant.id;
+      this.output.textContent = text;
+      if (this.price) this.price.textContent = text;
+      this.steps.forEach((button) => {
+        const dir = Number(button.dataset.step);
+        button.disabled = dir < 0 ? this.index === 0 : this.index === this.variants.length - 1;
+      });
+      this.presets.forEach((button) =>
+        button.setAttribute('aria-pressed', String(Number(button.dataset.preset) === variant.price))
+      );
+    }
+  }
+
+  if (!customElements.get('buono-picker')) customElements.define('buono-picker', BuonoPicker);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Buono regalo",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Convivia Home Restaurant" },
+    { "type": "text", "id": "badge", "label": "Badge on the photo", "default": "Buono regalo" },
+    { "type": "text", "id": "amount_label", "label": "Amount label", "default": "Scegli l'importo" },
+    { "type": "text", "id": "less_label", "label": "Minus button (screen readers)", "default": "Diminuisci di 10 €" },
+    { "type": "text", "id": "more_label", "label": "Plus button (screen readers)", "default": "Aumenta di 10 €" },
+    {
+      "type": "number",
+      "id": "default_amount",
+      "label": "Starting amount (€)",
+      "info": "Must match one of the product's amounts.",
+      "default": 80
+    },
+    {
+      "type": "text",
+      "id": "presets",
+      "label": "Quick amounts (€)",
+      "info": "Comma separated, each must exist as a variant.",
+      "default": "40, 80, 120, 200"
+    },
+    { "type": "text", "id": "hint", "label": "Hint under the amounts", "default": "Da 20 a 400 €, a passi di 10 €." },
+    { "type": "text", "id": "fields_label", "label": "Gift details label", "default": "Per chi è" },
+    { "type": "text", "id": "to_label", "label": "Recipient field", "default": "Per" },
+    { "type": "text", "id": "from_label", "label": "Sender field", "default": "Da parte di" },
+    { "type": "text", "id": "message_label", "label": "Message field", "default": "Messaggio" },
+    { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Aggiungi al carrello" },
+    { "type": "text", "id": "added_label", "label": "Added message", "default": "Aggiunto al carrello." },
+    { "type": "text", "id": "error_label", "label": "Error message", "default": "Non ha funzionato, riprova." },
+    { "type": "text", "id": "how_title", "label": "How it works title", "default": "Come funziona" },
+    {
+      "type": "richtext",
+      "id": "how_text",
+      "label": "How it works text",
+      "default": "<p>Dopo l'acquisto ti mandiamo il buono via email, da stampare o girare a chi vuoi. Chi lo riceve prenota una cena da Convivia e lo usa per pagarla.</p>"
+    },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Scopri Convivia" },
+    { "type": "text", "id": "link", "label": "Link", "default": "https://conviviarestaurant.it/" }
+  ]
+}
+{% endschema %}

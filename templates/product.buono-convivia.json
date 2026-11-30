@@ -1,0 +1,29 @@
+{
+  "sections": {
+    "main": {
+      "type": "dottorini-buono",
+      "settings": {
+        "eyebrow": "Convivia Home Restaurant",
+        "badge": "Buono regalo",
+        "amount_label": "Scegli l'importo",
+        "less_label": "Diminuisci di 10 €",
+        "more_label": "Aumenta di 10 €",
+        "default_amount": 80,
+        "presets": "40, 80, 120, 200",
+        "hint": "Da 20 a 400 €, a passi di 10 €.",
+        "fields_label": "Per chi è",
+        "to_label": "Per",
+        "from_label": "Da parte di",
+        "message_label": "Messaggio",
+        "add_label": "Aggiungi al carrello",
+        "added_label": "Aggiunto al carrello.",
+        "error_label": "Non ha funzionato, riprova.",
+        "how_title": "Come funziona",
+        "how_text": "<p>Dopo l'acquisto ti mandiamo il buono via email, da stampare o girare a chi vuoi. Chi lo riceve prenota una cena da Convivia e lo usa per pagarla.</p>",
+        "link_label": "Scopri Convivia",
+        "link": "https://conviviarestaurant.it/"
+      }
+    }
+  },
+  "order": ["main"]
+}

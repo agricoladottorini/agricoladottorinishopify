@@ -43,6 +43,12 @@
                   {% unless item.product.has_only_default_variant %}
                     <p class="cart-item__variant">{{ item.variant.title }}</p>
                   {% endunless %}
+                  {%- for property in item.properties -%}
+                    {%- assign first_char = property.first | slice: 0 -%}
+                    {%- if property.last != blank and first_char != '_' -%}
+                      <p class="cart-item__variant">{{ property.first }}: {{ property.last }}</p>
+                    {%- endif -%}
+                  {%- endfor -%}
                 </div>
                 <p class="cart-item__price">{{ item.final_line_price | money }}</p>
               </div>
