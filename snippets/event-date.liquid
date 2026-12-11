@@ -1,0 +1,23 @@
+{%- doc -%}
+  Prints the date of an event article. Shopify will not publish an article
+  with a past date, so the real day of the event is kept as a tag on the
+  article, "data-YYYY-MM-DD" (for example data-2026-08-02); without one the
+  publish date is used.
+
+  @param {object} article - The article
+
+  @example
+  {% render 'event-date', article: article %}
+{%- enddoc -%}
+
+{%- liquid
+  assign event_day = article.published_at
+  for tag in article.tags
+    assign tag_start = tag | slice: 0, 5
+    if tag_start == 'data-'
+      assign event_day = tag | remove_first: 'data-'
+      break
+    endif
+  endfor
+  echo event_day | time_tag: format: 'date'
+-%}

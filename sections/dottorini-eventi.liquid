@@ -21,7 +21,7 @@
           <p class="d-eventi__eyebrow">
             {{ section.settings.eyebrow }}
             {% if section.settings.eyebrow != blank %}<span aria-hidden="true">·</span>{% endif %}
-            {{ latest.published_at | time_tag: format: 'date' }}
+            {% render 'event-date', article: latest %}
           </p>
           <h2 class="d-eventi__heading">{{ latest.title }}</h2>
           {% if latest.excerpt != blank %}

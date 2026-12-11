@@ -31,7 +31,7 @@
                 }}
               {% endif %}
             </div>
-            <p class="d-blog__date">{{ article.published_at | time_tag: format: 'date' }}</p>
+            <p class="d-blog__date">{% render 'event-date', article: article %}</p>
             <h2 class="d-blog__name">{{ article.title }}</h2>
             {% if article.excerpt != blank %}
               <div class="d-blog__excerpt">{{ article.excerpt | strip_html | truncatewords: 40 }}</div>

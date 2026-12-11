@@ -43,7 +43,7 @@
     <p class="d-article__eyebrow">
       <a href="{{ blog.url }}">{{ blog.title }}</a>
       <span aria-hidden="true">·</span>
-      {{ article.published_at | time_tag: format: 'date' }}
+      {% render 'event-date', article: article %}
     </p>
     <h1 class="d-article__title">{{ article.title }}</h1>
     {% if article.excerpt != blank %}
