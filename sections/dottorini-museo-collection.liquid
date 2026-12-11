@@ -51,7 +51,8 @@
           assign file_name = block.settings.prefix | append: num | append: '.jpg'
           # images[] hands back an object for any name, uploaded or not: only a
           # real file has a size
-          if images[file_name].width > 0
+          assign photo_w = images[file_name].width | plus: 0
+          if photo_w > 0
             assign found = found | plus: 1
           endif
         endfor
@@ -75,7 +76,8 @@
                 assign num = i | prepend: '0' | slice: -2, 2
                 assign file_name = block.settings.prefix | append: num | append: '.jpg'
               -%}
-              {% if images[file_name].width > 0 %}
+              {%- assign photo_w = images[file_name].width | plus: 0 -%}
+              {% if photo_w > 0 %}
                 {%- assign photo = images[file_name] -%}
                 {%- liquid
                   assign shown = shown | plus: 1

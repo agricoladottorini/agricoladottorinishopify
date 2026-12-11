@@ -16,7 +16,8 @@
   for i in (1..section.settings.max_photos)
     assign num = i | prepend: '0' | slice: -2, 2
     assign file_name = prefix | append: num | append: '.jpg'
-    if images[file_name].width > 0
+    assign photo_w = images[file_name].width | plus: 0
+    if photo_w > 0
       assign found = found | plus: 1
     endif
   endfor
@@ -69,7 +70,8 @@
             assign num = i | prepend: '0' | slice: -2, 2
             assign file_name = prefix | append: num | append: '.jpg'
           -%}
-          {% if images[file_name].width > 0 %}
+          {%- assign photo_w = images[file_name].width | plus: 0 -%}
+          {% if photo_w > 0 %}
             {%- assign photo = images[file_name] -%}
             {%- liquid
               assign shown = shown | plus: 1
