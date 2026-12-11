@@ -157,7 +157,7 @@
         "error_label": "Non disponibile",
         "sold_out_label": "Esaurito",
         "from_label": "da",
-        "show_promo": true,
+        "show_promo": false,
         "promo_eyebrow": "Idea regalo",
         "promo_heading": "Confezione Convivia",
         "promo_text": "Olio nuovo e un invito a tavola da Convivia Home Restaurant: il nostro modo di dire benvenuto.",
