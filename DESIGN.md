@@ -425,3 +425,9 @@ prefixes, `/pages/museo`), which would have broken anchors and emptied the
 galleries in English; the script resets anchors, links, file prefixes, images
 and contact data to the Italian value. Re-run it on a fresh export after
 adding content. Museum name in English: "Small Museum of Rural Life".
+
+### Media weight
+
+- Photos always go through `image_url` + `image_tag` with `widths`/`sizes` and `loading: 'lazy'` (only the first image on a page is eager). Shopify's CDN then serves WebP/AVIF at the right width, so uploads at about 1600 px on the long side are enough.
+- Videos in article bodies are not resized by Shopify: encode them before upload at 540 px wide, H.264 CRF 28, AAC 64k mono, `+faststart` (`trebbiatura-2026-video-0N-540.mp4`, about 0.5–1.5 MB each). Use `preload="metadata"` and a poster with `?width=540`.
+- File lookups by name (`images[name]`) return an object even for a missing file: coerce the width with `| plus: 0` before comparing, otherwise Liquid errors out. The article gallery prefix uses the bare handle (`article.handle | split: '/' | last`), because `article.handle` includes the blog.
