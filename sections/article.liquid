@@ -1,68 +1,425 @@
 {% comment %}
-  This section is used in the article template to render the article page, which
-  displays the full content of the blog post and can optionally include a
-  comments section for customers (not shown in this example).
+  Article page, used for the farm's events (blog "Eventi"). A cover photo in a
+  rounded frame, an eyebrow with the blog name and date, the title, the story
+  in a narrow column, then a photo gallery.
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/article
+  The gallery needs no pickers: photos uploaded to Files as
+  evento-<article handle>-01.jpg, -02.jpg … are found by name, like the
+  museum's galleries (missing numbers are skipped, up to the count setting).
+  Clicking a photo opens it full screen with arrows, keys and swipe.
 {% endcomment %}
 
-{% if article.image %}
-  {{ article.image | image_url: width: 1000 | image_tag }}
-{% endif %}
+{%- liquid
+  assign prefix = 'evento-' | append: article.handle | append: '-'
+  assign found = 0
+  for i in (1..section.settings.max_photos)
+    assign num = i | prepend: '0' | slice: -2, 2
+    assign file_name = prefix | append: num | append: '.jpg'
+    if images[file_name].width > 0
+      assign found = found | plus: 1
+    endif
+  endfor
+-%}
 
-<h1>{{ article.title }}</h1>
+<article class="d-article section-space section-space--flush-top">
+  {% if article.image %}
+    <div class="d-article__cover">
+      {%- assign cover_position = 'object-position: ' | append: article.image.presentation.focal_point -%}
+      {{
+        article.image
+        | image_url: width: 2000
+        | image_tag:
+          widths: '700, 1000, 1400, 2000',
+          sizes: '(min-width: 1616px) 1568px, calc(100vw - 48px)',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: article.image.alt,
+          style: cover_position
+      }}
+    </div>
+  {% endif %}
 
-{% assign date = article.published_at | time_tag: format: 'date' %}
-<p>{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+  <header class="d-article__head">
+    <p class="d-article__eyebrow">
+      <a href="{{ blog.url }}">{{ blog.title }}</a>
+      <span aria-hidden="true">·</span>
+      {{ article.published_at | time_tag: format: 'date' }}
+    </p>
+    <h1 class="d-article__title">{{ article.title }}</h1>
+    {% if article.excerpt != blank %}
+      <div class="d-article__lede">{{ article.excerpt }}</div>
+    {% endif %}
+  </header>
 
-{{ article.content }}
-
-{% if blog.comments_enabled? %}
-  <h2>{{ 'blog.article_comments' | t }}</h2>
-
-  <div id="comments">
-    {% paginate article.comments by 10 %}
-      {% for comment in article.comments %}
-        <div>
-          <p>{{ comment.author }}</p>
-          <p>
-            {{- comment.created_at | time_tag: format: 'date' -}}
-          </p>
-          <p>{{ comment.content }}</p>
-        </div>
-      {% endfor %}
-
-      {{ paginate | default_pagination: anchor: 'comments' }}
-    {% endpaginate %}
+  <div class="d-article__body rte">
+    {{ article.content }}
   </div>
 
-  {% form 'new_comment', article %}
-    <h2>{{ 'blog.comment_form_title' | t }}</h2>
+  {% if found > 0 %}
+    <section class="d-article__gallery" aria-labelledby="d-article-gallery-title">
+      <h2 class="d-article__gallery-title" id="d-article-gallery-title">
+        {{ section.settings.gallery_title }}
+        <span>{{ 'dottorini.museo.photo_count' | t: count: found }}</span>
+      </h2>
+      <article-gallery class="d-article__grid" data-of="{{ 'dottorini.museo.of' | t | escape }}">
+        {%- assign shown = 0 -%}
+        {% for i in (1..section.settings.max_photos) %}
+          {%- liquid
+            assign num = i | prepend: '0' | slice: -2, 2
+            assign file_name = prefix | append: num | append: '.jpg'
+            assign photo = images[file_name]
+          -%}
+          {% if photo.width > 0 %}
+            {%- liquid
+              assign shown = shown | plus: 1
+              capture alt
+                if photo.alt != blank
+                  echo photo.alt
+                else
+                  echo article.title | append: ', foto ' | append: shown
+                endif
+              endcapture
+            -%}
+            <button
+              type="button"
+              class="d-article__tile"
+              data-full="{{ photo | image_url: width: 2000 }}"
+              data-alt="{{ alt | escape }}"
+              style="aspect-ratio: {{ photo.width }} / {{ photo.height }};"
+            >
+              {{
+                photo
+                | image_url: width: 900
+                | image_tag: widths: '400, 600, 900', sizes: '(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw', loading: 'lazy', alt: alt
+              }}
+            </button>
+          {% endif %}
+        {% endfor %}
 
-    {{ form.errors | default_errors }}
+        <dialog class="d-article__viewer">
+          <button type="button" class="d-article__viewer-close" data-close>
+            <span class="visually-hidden">{{ 'dottorini.general.close' | t }}</span>
+            <span aria-hidden="true">&times;</span>
+          </button>
+          <button type="button" class="d-article__viewer-nav d-article__viewer-nav--prev" data-prev aria-label="{{ 'dottorini.museo.previous_photo' | t | escape }}">&larr;</button>
+          <img class="d-article__viewer-img" alt="" width="2000" height="1333" data-img>
+          <button type="button" class="d-article__viewer-nav d-article__viewer-nav--next" data-next aria-label="{{ 'dottorini.museo.next_photo' | t | escape }}">&rarr;</button>
+          <p class="d-article__viewer-caption" data-caption></p>
+        </dialog>
+      </article-gallery>
+    </section>
+  {% endif %}
 
-    <div>
-      <label for="author">{{ 'blog.comment_form_name' | t }}</label>
-      <input type="text" name="comment[author]" id="author" value="{{ form.author }}" required>
-    </div>
+  <p class="d-article__back">
+    <a href="{{ blog.url }}"><span aria-hidden="true">&larr;</span> {{ section.settings.back_label }}</a>
+  </p>
+</article>
 
-    <div>
-      <label for="email">{{ 'blog.comment_form_email' | t }}</label>
-      <input type="email" name="comment[email]" id="email" value="{{ form.email }}" required>
-    </div>
+{% stylesheet %}
+  .d-article {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem);
+  }
 
-    <div>
-      <label for="body">{{ 'blog.comment_form_body' | t }}</label>
-      <textarea name="comment[body]" id="body" required>{{ form.body }}</textarea>
-    </div>
+  .d-article__cover {
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-media);
+    background-color: rgb(43 36 26 / 0.06);
+  }
 
-    <input type="submit" value="{{ 'blog.comment_form_submit' | t }}">
-  {% endform %}
-{% endif %}
+  .d-article__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .d-article__head,
+  .d-article__body {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .d-article__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .d-article__eyebrow a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .d-article__title {
+    font-size: clamp(2.25rem, 5.5vw, 4rem);
+    line-height: 1.02;
+  }
+
+  .d-article__lede {
+    margin-top: 1.25rem;
+    font-family: var(--font-accent--family);
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    font-style: italic;
+    line-height: 1.4;
+    opacity: 0.85;
+  }
+
+  .d-article__body {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .d-article__body > * + * {
+    margin-top: 1.1em;
+  }
+
+  .d-article__body h2,
+  .d-article__body h3 {
+    margin-top: 2em;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .d-article__body a {
+    color: inherit;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  .d-article__body img,
+  .d-article__body video,
+  .d-article__body iframe {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-media);
+  }
+
+  .d-article__body iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* The source credit, written in the editor as a paragraph that starts
+     with "Fonte" or wrapped in <small> */
+  .d-article__body small {
+    display: block;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(43 36 26 / 0.12);
+    font-size: 0.875rem;
+    opacity: 0.8;
+  }
+
+  .d-article__gallery {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .d-article__gallery-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .d-article__gallery-title span {
+    font-family: var(--font-accent--family);
+    font-size: 1rem;
+    font-style: italic;
+    opacity: 0.6;
+  }
+
+  .d-article__grid {
+    columns: 3 18rem;
+    column-gap: 0.75rem;
+  }
+
+  .d-article__tile {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: calc(var(--radius-media) - 4px);
+    background-color: rgb(43 36 26 / 0.06);
+    cursor: zoom-in;
+    break-inside: avoid;
+  }
+
+  .d-article__tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .d-article__tile:hover img {
+    transform: scale(1.03);
+  }
+
+  .d-article__viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: rgb(20 17 12 / 0.96);
+    color: #fbf6ec;
+  }
+
+  .d-article__viewer[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .d-article__viewer-img {
+    max-width: min(92vw, 1600px);
+    max-height: 82dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .d-article__viewer-close,
+  .d-article__viewer-nav {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgb(251 246 236 / 0.12);
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .d-article__viewer-close {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .d-article__viewer-nav--prev {
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .d-article__viewer-nav--next {
+    right: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .d-article__viewer-caption {
+    position: absolute;
+    bottom: 1rem;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.875rem;
+    opacity: 0.75;
+  }
+
+  .d-article__back {
+    max-width: 44rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .d-article__back a {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  @media (max-width: 599px) {
+    .d-article__viewer-nav {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class ArticleGallery extends HTMLElement {
+    connectedCallback() {
+      this.tiles = [...this.querySelectorAll('.d-article__tile')];
+      this.dialog = this.querySelector('dialog');
+      if (!this.tiles.length || !this.dialog) return;
+      this.img = this.dialog.querySelector('[data-img]');
+      this.caption = this.dialog.querySelector('[data-caption]');
+
+      this.tiles.forEach((tile, index) => tile.addEventListener('click', () => this.open(index)));
+      this.dialog.querySelector('[data-close]').addEventListener('click', () => this.dialog.close());
+      this.dialog.querySelector('[data-prev]').addEventListener('click', () => this.show(this.index - 1));
+      this.dialog.querySelector('[data-next]').addEventListener('click', () => this.show(this.index + 1));
+      this.dialog.addEventListener('click', (event) => {
+        if (event.target === this.dialog) this.dialog.close();
+      });
+      this.dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') this.show(this.index - 1);
+        if (event.key === 'ArrowRight') this.show(this.index + 1);
+      });
+
+      let startX = null;
+      this.dialog.addEventListener('touchstart', (event) => (startX = event.touches[0].clientX), { passive: true });
+      this.dialog.addEventListener('touchend', (event) => {
+        if (startX === null) return;
+        const dx = event.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) this.show(this.index + (dx < 0 ? 1 : -1));
+        startX = null;
+      });
+    }
+
+    open(index) {
+      this.show(index);
+      this.dialog.showModal();
+    }
+
+    show(index) {
+      const count = this.tiles.length;
+      this.index = (index + count) % count;
+      const tile = this.tiles[this.index];
+      this.img.src = tile.dataset.full;
+      this.img.alt = tile.dataset.alt || '';
+      this.caption.textContent = `${this.index + 1} ${this.dataset.of || 'di'} ${count}`;
+      [this.index - 1, this.index + 1].forEach((n) => {
+        const next = this.tiles[(n + count) % count];
+        if (next) new Image().src = next.dataset.full;
+      });
+    }
+  }
+
+  if (!customElements.get('article-gallery')) customElements.define('article-gallery', ArticleGallery);
+{% endjavascript %}
 
 {% schema %}
 {
   "name": "t:general.article",
-  "settings": []
+  "settings": [
+    { "type": "text", "id": "gallery_title", "label": "Gallery title", "default": "Le foto" },
+    {
+      "type": "range",
+      "id": "max_photos",
+      "label": "Highest photo number looked up",
+      "info": "Photos are found in Files as evento-<article handle>-01.jpg and so on.",
+      "min": 6,
+      "max": 60,
+      "step": 2,
+      "default": 40
+    },
+    { "type": "text", "id": "back_label", "label": "Back link", "default": "Tutti gli eventi" }
+  ]
 }
 {% endschema %}

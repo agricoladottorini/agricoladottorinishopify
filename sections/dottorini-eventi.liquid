@@ -1,0 +1,213 @@
+{% comment %}
+  Homepage "Eventi": the latest published article of a blog (the farm's
+  "Eventi"), as one light card on the tinted band: copy left, photo right
+  (the Museo card above has photos left, so the two alternate). A line under
+  the button credits the press ("Ne ha parlato ilTamTam"). With more than
+  one article a "Tutti gli eventi" link appears. Renders nothing while the
+  blog has no published article, so it can sit in the page in advance.
+{% endcomment %}
+
+{%- liquid
+  assign the_blog = section.settings.blog
+  assign latest = the_blog.articles.first
+-%}
+
+{% if latest %}
+  <div class="section-band full-width {{ section.settings.background }}">
+    <div class="section-band__inner section-space" id="{{ section.settings.anchor | default: 'eventi' | handleize }}">
+      {% render 'section-label', label: section.settings.label %}
+      <div class="d-eventi reveal">
+        <div class="d-eventi__body">
+          <p class="d-eventi__eyebrow">
+            {{ section.settings.eyebrow }}
+            {% if section.settings.eyebrow != blank %}<span aria-hidden="true">·</span>{% endif %}
+            {{ latest.published_at | time_tag: format: 'date' }}
+          </p>
+          <h2 class="d-eventi__heading">{{ latest.title }}</h2>
+          {% if latest.excerpt != blank %}
+            <p class="d-eventi__text">{{ latest.excerpt | strip_html }}</p>
+          {% endif %}
+          <div class="d-eventi__actions">
+            <a class="button d-eventi__cta" href="{{ latest.url }}">
+              {{- section.settings.link_label -}}
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            {% if the_blog.articles_count > 1 and section.settings.all_label != blank %}
+              <a class="d-eventi__all" href="{{ the_blog.url }}">{{ section.settings.all_label }}</a>
+            {% endif %}
+          </div>
+          {% if section.settings.press_label != blank %}
+            <p class="d-eventi__press">
+              {{ section.settings.press_label }}
+              {% if section.settings.press_name != blank and section.settings.press_link != blank %}
+                <a href="{{ section.settings.press_link }}" target="_blank" rel="noopener">{{ section.settings.press_name }}</a>
+              {% elsif section.settings.press_name != blank %}
+                {{ section.settings.press_name }}
+              {% endif %}
+            </p>
+          {% endif %}
+        </div>
+
+        <a class="d-eventi__media" href="{{ latest.url }}" tabindex="-1" aria-hidden="true">
+          {% if latest.image %}
+            {%- assign media_position = 'object-position: ' | append: latest.image.presentation.focal_point -%}
+            {{
+              latest.image
+              | image_url: width: 1600
+              | image_tag:
+                widths: '600, 900, 1200, 1600',
+                sizes: '(min-width: 1616px) 820px, (min-width: 900px) 52vw, calc(100vw - 68px)',
+                loading: 'lazy',
+                alt: latest.image.alt,
+                style: media_position
+            }}
+          {% else %}
+            {{ 'image' | placeholder_svg_tag: 'd-eventi__placeholder' }}
+          {% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .d-eventi {
+    --eventi-pad: clamp(0.625rem, 1.2vw, 1rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--eventi-pad);
+    padding: var(--eventi-pad);
+    overflow: hidden;
+    border: 1px solid rgb(43 36 26 / 0.08);
+    border-radius: var(--radius-media);
+    background-color: var(--color-background);
+  }
+
+  .d-eventi__media {
+    position: relative;
+    display: block;
+    order: -1;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: calc(var(--radius-media) - 4px);
+    background-color: rgb(43 36 26 / 0.06);
+  }
+
+  .d-eventi__media img,
+  .d-eventi__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .d-eventi__media:hover img {
+    transform: scale(1.03);
+  }
+
+  .d-eventi__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(1.25rem, 4vw, 3.5rem) clamp(0.875rem, 3.5vw, 3.5rem);
+  }
+
+  .d-eventi__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .d-eventi__heading {
+    max-width: 16ch;
+    font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+    line-height: 1.05;
+  }
+
+  .d-eventi__text {
+    max-width: 44ch;
+    margin-top: 1.5rem;
+    opacity: 0.85;
+  }
+
+  .d-eventi__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .d-eventi__all {
+    color: inherit;
+    font-weight: 500;
+  }
+
+  .d-eventi__press {
+    margin-top: 1.5rem;
+    font-family: var(--font-accent--family);
+    font-size: 1.125rem;
+    font-style: italic;
+    opacity: 0.75;
+  }
+
+  .d-eventi__press a {
+    color: inherit;
+  }
+
+  @media (min-width: 900px) {
+    .d-eventi {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      min-height: clamp(30rem, 40vw, 36rem);
+    }
+
+    .d-eventi__media {
+      order: 0;
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .d-eventi__media img {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Dottorini Eventi (home)",
+  "tag": "section",
+  "settings": [
+    { "type": "blog", "id": "blog", "label": "Blog", "info": "Shows its latest published article." },
+    { "type": "text", "id": "label", "label": "Section name", "default": "Eventi" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow before the date", "default": "In azienda" },
+    { "type": "text", "id": "link_label", "label": "Button label", "default": "Leggi il racconto" },
+    { "type": "text", "id": "all_label", "label": "All events link", "info": "Shown from the second article on.", "default": "Tutti gli eventi" },
+    { "type": "text", "id": "press_label", "label": "Press line", "info": "Leave blank to hide.", "default": "Ne ha parlato" },
+    { "type": "text", "id": "press_name", "label": "Press name" },
+    { "type": "url", "id": "press_link", "label": "Press link" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "eventi" },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "default": "d-bg--tint",
+      "options": [
+        { "value": "d-bg--base", "label": "Default" },
+        { "value": "d-bg--tint", "label": "Tinted" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Dottorini Eventi (home)" }]
+}
+{% endschema %}

@@ -1,35 +1,132 @@
 {% comment %}
-  This section is used in the blog template to render the blog page listing all
-  articles within a blog.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
+  Blog page (the farm's "Eventi"): a heading and one card per article,
+  newest first, with cover photo, date, title and excerpt.
 {% endcomment %}
 
-<h1>{{ blog.title }}</h1>
+<div class="d-blog section-space section-space--flush-top">
+  <header class="d-blog__head">
+    <h1 class="d-blog__title">{{ blog.title }}</h1>
+    {% if section.settings.intro != blank %}
+      <p class="d-blog__intro">{{ section.settings.intro }}</p>
+    {% endif %}
+  </header>
 
-{% paginate blog.articles by 5 %}
-  {% for article in blog.articles %}
-    <div>
-      {% if article.image %}
-        {{ article.image | image_url: width: 1000 | image_tag }}
-      {% endif %}
-      <h2>
-        {{ article.title | link_to: article.url }}
-      </h2>
-      {% assign date = article.published_at | time_tag: format: 'date' %}
-      <p>{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
-      <p>{{ article.excerpt }}</p>
-    </div>
-  {% endfor %}
+  {% paginate blog.articles by 12 %}
+    <ul class="d-blog__list" role="list">
+      {% for article in blog.articles %}
+        <li class="d-blog__card">
+          <a class="d-blog__link" href="{{ article.url }}">
+            <div class="d-blog__media">
+              {% if article.image %}
+                {%- assign card_position = 'object-position: ' | append: article.image.presentation.focal_point -%}
+                {{
+                  article.image
+                  | image_url: width: 1200
+                  | image_tag:
+                    widths: '500, 800, 1200',
+                    sizes: '(min-width: 900px) 50vw, 100vw',
+                    loading: 'lazy',
+                    alt: article.image.alt,
+                    style: card_position
+                }}
+              {% endif %}
+            </div>
+            <p class="d-blog__date">{{ article.published_at | time_tag: format: 'date' }}</p>
+            <h2 class="d-blog__name">{{ article.title }}</h2>
+            {% if article.excerpt != blank %}
+              <div class="d-blog__excerpt">{{ article.excerpt | strip_html | truncatewords: 40 }}</div>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
 
-  {%- if paginate.pages > 1 -%}
-    {{- paginate | default_pagination -}}
-  {%- endif -%}
-{% endpaginate %}
+    {%- if paginate.pages > 1 -%}
+      <nav class="d-blog__pages">{{- paginate | default_pagination -}}</nav>
+    {%- endif -%}
+  {% endpaginate %}
+</div>
+
+{% stylesheet %}
+  .d-blog {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .d-blog__title {
+    font-size: clamp(2.25rem, 5.5vw, 4rem);
+    line-height: 1.02;
+  }
+
+  .d-blog__intro {
+    max-width: 46ch;
+    margin-top: 1rem;
+    opacity: 0.8;
+  }
+
+  .d-blog__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .d-blog__link {
+    display: grid;
+    gap: 0.6rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .d-blog__media {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-media);
+    background-color: rgb(43 36 26 / 0.06);
+  }
+
+  .d-blog__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .d-blog__link:hover .d-blog__media img {
+    transform: scale(1.03);
+  }
+
+  .d-blog__date {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .d-blog__name {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.1;
+  }
+
+  .d-blog__excerpt {
+    opacity: 0.8;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.blog",
-  "settings": []
+  "settings": [
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Intro",
+      "default": "Quello che succede in azienda, tra gli ulivi e attorno alle nostre macchine."
+    }
+  ]
 }
 {% endschema %}

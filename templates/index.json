@@ -205,6 +205,21 @@
         "anchor": "museo",
         "background": "d-bg--base"
       }
+    },
+    "eventi": {
+      "type": "dottorini-eventi",
+      "settings": {
+        "blog": "eventi",
+        "label": "Eventi",
+        "eyebrow": "In azienda",
+        "link_label": "Leggi il racconto",
+        "all_label": "Tutti gli eventi",
+        "press_label": "Ne ha parlato",
+        "press_name": "ilTamTam",
+        "press_link": "https://www.iltamtam.it/2026/08/06/rievocazione-dellantica-trebbiatura-a-collazzone/",
+        "anchor": "eventi",
+        "background": "d-bg--tint"
+      }
     }
   },
   "order": [
@@ -214,6 +229,7 @@
     "metodo",
     "products",
     "convivia",
-    "museo"
+    "museo",
+    "eventi"
   ]
 }
