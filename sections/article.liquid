@@ -207,6 +207,29 @@
     aspect-ratio: 16 / 9;
   }
 
+  /* A row of clips written in the editor as
+     <div class="video-row"><video …></video> …</div>: vertical phone clips
+     side by side, one per row on phones, each with its own controls. */
+  .d-article__body .video-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.75rem;
+    margin-block: 2em;
+  }
+
+  .d-article__body .video-row video {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    background-color: #14110c;
+  }
+
+  .d-article__body .video-row video.is-wide {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+
   /* The source credit, written in the editor as a paragraph that starts
      with "Fonte" or wrapped in <small> */
   .d-article__body small {
