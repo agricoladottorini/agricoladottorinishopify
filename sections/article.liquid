@@ -53,7 +53,7 @@
     {% endif %}
   </header>
 
-  <div class="d-article__body rte">
+  <div class="d-article__body rte" data-prev="{{ 'dottorini.general.previous' | t | escape }}" data-next="{{ 'dottorini.general.next' | t | escape }}">
     {{ article.content }}
   </div>
 
@@ -210,27 +210,100 @@
     aspect-ratio: 16 / 9;
   }
 
-  /* A row of clips written in the editor as
-     <div class="video-row"><video …></video> …</div>: vertical phone clips
-     side by side, one per row on phones, each with its own controls. */
-  .d-article__body .video-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: 0.75rem;
+  /* Videos written in the editor as
+     <div class="video-row"><video …></video> …</div>: vertical phone clips in
+     one horizontal sequence that scrolls sideways and snaps clip by clip.
+     The strip bleeds to the screen edge on phones; arrow buttons are added
+     by the script below when the clips do not all fit. */
+  .d-article__body .video-strip {
+    position: relative;
     margin-block: 2em;
   }
 
+  .d-article__body .video-row {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--strip-pad, 0px);
+    padding-inline: var(--strip-pad, 0px);
+    margin-inline: calc(var(--strip-pad, 0px) * -1);
+    padding-bottom: 0.5rem;
+    margin-block: 2em;
+    scrollbar-width: none;
+  }
+
+  .d-article__body .video-strip .video-row {
+    margin-block: 0;
+  }
+
+  .d-article__body .video-row::-webkit-scrollbar {
+    display: none;
+  }
+
   .d-article__body .video-row video {
-    width: 100%;
-    height: 100%;
+    flex: 0 0 clamp(10.5rem, 31%, 14rem);
     aspect-ratio: 9 / 16;
     object-fit: cover;
+    scroll-snap-align: start;
     background-color: #14110c;
   }
 
   .d-article__body .video-row video.is-wide {
-    grid-column: 1 / -1;
+    flex-basis: min(100%, 36rem);
     aspect-ratio: 16 / 9;
+  }
+
+  @media (max-width: 47.99em) {
+    .d-article__body .video-row {
+      --strip-pad: var(--page-margin, 24px);
+    }
+
+    .d-article__body .video-row video {
+      flex-basis: 62vw;
+    }
+  }
+
+  .d-article__strip-nav {
+    position: absolute;
+    top: calc(50% - 1.5rem);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    box-shadow: 0 6px 18px rgb(43 36 26 / 0.18);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .d-article__strip-nav[data-dir='prev'] {
+    left: -1.375rem;
+  }
+
+  .d-article__strip-nav[data-dir='next'] {
+    right: -1.375rem;
+  }
+
+  .d-article__strip-nav[disabled] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .d-article__strip-nav svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  @media (hover: none) {
+    .d-article__strip-nav {
+      display: none;
+    }
   }
 
   /* The source credit, written in the editor as a paragraph that starts
@@ -426,6 +499,56 @@
       });
     }
   }
+
+
+  // Video strips: wrap each .video-row and add arrows when the clips overflow.
+  // Playing one clip pauses the others.
+  document.querySelectorAll('.d-article__body .video-row').forEach((row) => {
+    if (row.parentElement.classList.contains('video-strip')) return;
+    const body = row.closest('.d-article__body');
+    const strip = document.createElement('div');
+    strip.className = 'video-strip';
+    row.before(strip);
+    strip.append(row);
+
+    const arrow = (dir) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'd-article__strip-nav';
+      button.dataset.dir = dir;
+      button.setAttribute('aria-label', (dir === 'prev' ? body.dataset.prev : body.dataset.next) || dir);
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        (dir === 'prev' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') +
+        '"/></svg>';
+      button.addEventListener('click', () => {
+        const step = (row.querySelector('video')?.getBoundingClientRect().width || 200) + 12;
+        row.scrollBy({ left: dir === 'prev' ? -step : step, behavior: 'smooth' });
+      });
+      strip.append(button);
+      return button;
+    };
+    const prev = arrow('prev');
+    const next = arrow('next');
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth - 2;
+      prev.disabled = row.scrollLeft <= 2;
+      next.disabled = row.scrollLeft >= max;
+    };
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    row.addEventListener(
+      'play',
+      (event) => {
+        row.querySelectorAll('video').forEach((video) => {
+          if (video !== event.target) video.pause();
+        });
+      },
+      true
+    );
+  });
 
   if (!customElements.get('article-gallery')) customElements.define('article-gallery', ArticleGallery);
 {% endjavascript %}
