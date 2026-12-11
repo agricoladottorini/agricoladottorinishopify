@@ -244,6 +244,9 @@
 
   .d-article__body .video-row video {
     flex: 0 0 clamp(10.5rem, 31%, 14rem);
+    width: clamp(10.5rem, 31%, 14rem);
+    min-width: 0;
+    height: auto;
     aspect-ratio: 9 / 16;
     object-fit: cover;
     scroll-snap-align: start;
@@ -252,6 +255,7 @@
 
   .d-article__body .video-row video.is-wide {
     flex-basis: min(100%, 36rem);
+    width: min(100%, 36rem);
     aspect-ratio: 16 / 9;
   }
 
@@ -262,6 +266,7 @@
 
     .d-article__body .video-row video {
       flex-basis: 62vw;
+      width: 62vw;
     }
   }
 
