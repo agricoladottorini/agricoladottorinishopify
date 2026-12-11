@@ -67,6 +67,16 @@
             "intro": ""
           }
         },
+        "gallery-trebbiatrici": {
+          "type": "gallery",
+          "settings": {
+            "title": "Le trebbiatrici",
+            "nav_label": "Trebbiatrici",
+            "prefix": "museo-contadino-trebbiatrici-",
+            "count": 9,
+            "intro": "Le macchine che separavano il chicco dalla paglia: d'estate passavano di aia in aia, e la trebbiatura diventava una festa."
+          }
+        },
         "gallery-utensili-campi": {
           "type": "gallery",
           "settings": {
@@ -160,6 +170,7 @@
       },
       "block_order": [
         "gallery-macchine",
+        "gallery-trebbiatrici",
         "gallery-utensili-campi",
         "gallery-animali",
         "gallery-cereali-uva-olive",
