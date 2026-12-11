@@ -1,0 +1,123 @@
+{% comment %}
+  A slim band above the header that points to the latest event: "Evento ·
+  2 agosto 2026 · La rievocazione della trebbiatura · Foto e video →".
+  It sits in the sticky header group, so it stays in view while scrolling.
+  The whole band is one link. It renders nothing when switched off or when
+  the blog has no published article, and it is hidden on the event itself.
+{% endcomment %}
+
+{%- liquid
+  assign latest = section.settings.blog.articles.first
+  assign on_event = false
+  if template.name == 'article' and article.id == latest.id
+    assign on_event = true
+  endif
+-%}
+
+{% if section.settings.show and latest != blank and on_event == false %}
+  <a class="d-annuncio" href="{% render 'localized-url', url: latest.url %}">
+    <span class="d-annuncio__eyebrow">
+      {{- section.settings.eyebrow }} ·
+      {% render 'event-date', article: latest -%}
+    </span>
+    <span class="d-annuncio__title">{{ latest.title }}</span>
+    <span class="d-annuncio__cta">
+      <span class="d-annuncio__cta-text">{{ section.settings.cta }}</span>
+      <span aria-hidden="true">→</span>
+    </span>
+  </a>
+{% endif %}
+
+{% stylesheet %}
+  /* Only when the band is on the page does the sticky header grow by its
+     height; everything that offsets by --header-height follows. */
+  :root:has(.d-annuncio) {
+    --announce-height: 2.25rem;
+  }
+
+  .d-annuncio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    height: var(--announce-height, 2.25rem);
+    padding-inline: var(--page-margin, 1rem);
+    overflow: hidden;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.8125rem;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .d-annuncio__eyebrow {
+    flex: none;
+    color: var(--color-logo);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .d-annuncio__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .d-annuncio__cta {
+    flex: none;
+    display: inline-flex;
+    gap: 0.375rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .d-annuncio__cta span[aria-hidden] {
+    text-decoration: none;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .d-annuncio:hover .d-annuncio__cta span[aria-hidden] {
+    transform: translateX(3px);
+  }
+
+  .d-annuncio:focus-visible {
+    outline: 2px solid var(--color-logo);
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 47.99em) {
+    .d-annuncio {
+      justify-content: flex-start;
+      gap: 0.5rem;
+    }
+
+    .d-annuncio__cta-text {
+      display: none;
+    }
+  }
+
+  @media (max-width: 29.99em) {
+    .d-annuncio__eyebrow {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Dottorini Annuncio evento",
+  "tag": "div",
+  "class": "d-annuncio-section",
+  "settings": [
+    { "type": "checkbox", "id": "show", "label": "Show the band", "default": true },
+    { "type": "blog", "id": "blog", "label": "Blog", "info": "Points to its latest published article. Hidden on that article's own page." },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow before the date", "default": "Evento" },
+    { "type": "text", "id": "cta", "label": "Link text", "default": "Foto e video" }
+  ],
+  "presets": [{ "name": "Dottorini Annuncio evento" }]
+}
+{% endschema %}

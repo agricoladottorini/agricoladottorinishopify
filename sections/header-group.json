@@ -11,6 +11,15 @@
   "type": "header",
   "name": "t:general.header",
   "sections": {
+    "annuncio": {
+      "type": "dottorini-annuncio",
+      "settings": {
+        "show": true,
+        "blog": "eventi",
+        "eyebrow": "Evento",
+        "cta": "Foto e video"
+      }
+    },
     "header": {
       "type": "header",
       "settings": {
@@ -36,6 +45,7 @@
     }
   },
   "order": [
+    "annuncio",
     "header"
   ]
 }
