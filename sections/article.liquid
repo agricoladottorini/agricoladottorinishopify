@@ -10,7 +10,8 @@
 {% endcomment %}
 
 {%- liquid
-  assign prefix = 'evento-' | append: article.handle | append: '-'
+  assign article_handle = article.handle | split: '/' | last
+  assign prefix = 'evento-' | append: article_handle | append: '-'
   assign found = 0
   for i in (1..section.settings.max_photos)
     assign num = i | prepend: '0' | slice: -2, 2
@@ -21,7 +22,6 @@
   endfor
 -%}
 
-<!-- dbg max={{ section.settings.max_photos }} prefix={{ prefix }} found={{ found }} w1={{ images["evento-la-rievocazione-della-trebbiatura-01.jpg"].width }} wm={{ images["museo-contadino-trebbiatrici-01.jpg"].width }} -->
 <article class="d-article section-space section-space--flush-top">
   {% if article.image %}
     <div class="d-article__cover">
