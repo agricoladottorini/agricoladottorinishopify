@@ -56,8 +56,8 @@
   <div class="d-article__body rte" data-prev="{{ 'dottorini.general.previous' | t | escape }}" data-next="{{ 'dottorini.general.next' | t | escape }}">
     {%- comment -%}
       Videos come from the article's "Video" metafield (custom.video, a list
-      of files): rendered with video_tag they stream adaptively (HLS, the
-      quality follows the connection) with an HD mp4 as fallback. They go
+      of files): snippets/adaptive-video streams them adaptively (HLS, the
+      quality follows the connection) with a 720p mp4 as fallback. They go
       where the body has a paragraph reading [video], otherwise after the text.
     {%- endcomment -%}
     {%- liquid
@@ -67,7 +67,7 @@
           echo '<div class="video-row">'
           for clip in clips
             if clip.media_type == 'video'
-              echo clip | video_tag: controls: true, playsinline: true, preload: 'none', image_size: '720x'
+              render 'adaptive-video', video: clip
             endif
           endfor
           echo '</div>'

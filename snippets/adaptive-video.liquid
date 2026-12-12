@@ -1,0 +1,53 @@
+{%- doc -%}
+  A video from Files that adapts to the connection. Shopify makes several
+  renditions of every uploaded video: the HLS playlist (m3u8) goes first, so
+  Safari, iPhone and Android stream it and switch quality on the fly; other
+  browsers skip it and take one mp4, the rendition closest to 720 px on its
+  short side (sharp in a card, still fine full screen, far lighter than the
+  1080p original). Nothing loads until play; the poster is a resized frame.
+
+  @param {video} video - The video (a Files video, e.g. from a metafield)
+  @param {string} [class] - Class for the <video> element
+
+  @example
+  {% render 'adaptive-video', video: clip %}
+{%- enddoc -%}
+
+{%- liquid
+  assign hls = blank
+  assign mp4 = blank
+  assign best_gap = 100000
+  for source in video.sources
+    if source.format == 'm3u8'
+      assign hls = source
+    elsif source.format == 'mp4'
+      assign short_side = source.width
+      if source.height < short_side
+        assign short_side = source.height
+      endif
+      assign gap = short_side | minus: 720 | abs
+      if gap < best_gap
+        assign best_gap = gap
+        assign mp4 = source
+      endif
+    endif
+  endfor
+-%}
+
+<video
+  {% if class %}class="{{ class }}"{% endif %}
+  controls
+  playsinline
+  preload="none"
+  width="{{ video.preview_image.width }}"
+  height="{{ video.preview_image.height }}"
+  poster="{{ video.preview_image | image_url: width: 720 }}"
+  {% if video.alt != blank %}aria-label="{{ video.alt | escape }}"{% endif %}
+>
+  {%- if hls != blank %}
+    <source src="{{ hls.url }}" type="{{ hls.mime_type }}">
+  {%- endif %}
+  {%- if mp4 != blank %}
+    <source src="{{ mp4.url }}" type="{{ mp4.mime_type }}">
+  {%- endif %}
+</video>
