@@ -55,13 +55,13 @@
 
   <div class="d-article__body rte" data-prev="{{ 'dottorini.general.previous' | t | escape }}" data-next="{{ 'dottorini.general.next' | t | escape }}">
     {%- comment -%}
-      Videos come from the article's "Video" metafield (custom.videos, a list
+      Videos come from the article's "Video" metafield (custom.video, a list
       of files): rendered with video_tag they stream adaptively (HLS, the
       quality follows the connection) with an HD mp4 as fallback. They go
       where the body has a paragraph reading [video], otherwise after the text.
     {%- endcomment -%}
     {%- liquid
-      assign clips = article.metafields.custom.videos.value
+      assign clips = article.metafields.custom.video.value
       capture video_strip
         if clips != blank
           echo '<div class="video-row">'
