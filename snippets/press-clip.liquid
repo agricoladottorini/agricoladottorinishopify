@@ -64,6 +64,11 @@
     background-color: var(--color-surface, rgb(43 36 26 / 0.05));
   }
 
+  /* Inside an article it gets room of its own, above and below */
+  .d-article__body .press-clip {
+    margin-block: clamp(2.5rem, 6vw, 4rem) clamp(2rem, 5vw, 3rem);
+  }
+
   .press-clip__media {
     display: block;
     overflow: hidden;
