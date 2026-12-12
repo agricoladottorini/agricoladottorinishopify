@@ -214,11 +214,14 @@
         "eyebrow": "In azienda",
         "link_label": "Leggi il racconto",
         "all_label": "Tutti gli eventi",
-        "press_label": "Ne ha parlato",
+        "press_label": "Ne hanno parlato",
         "press_name": "ilTamTam",
         "press_link": "https://www.iltamtam.it/2026/08/06/rievocazione-dellantica-trebbiatura-a-collazzone/",
         "anchor": "eventi",
-        "background": "d-bg--tint"
+        "background": "d-bg--tint",
+        "press_and": "e il",
+        "press_2_name": "Corriere dell'Umbria",
+        "press_2_link": "/blogs/eventi/la-rievocazione-della-trebbiatura#stampa"
       }
     }
   },

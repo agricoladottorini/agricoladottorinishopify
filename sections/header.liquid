@@ -85,6 +85,9 @@
 </site-header>
 
 {% stylesheet %}
+  /* Each section of the header group sticks on its own: the event band
+     (dottorini-annuncio), when present, at the very top and the header just
+     under it */
   .shopify-section-group-header-group {
     position: sticky;
     top: 0;
@@ -92,6 +95,14 @@
     background-color: color-mix(in srgb, var(--color-background) 86%, transparent);
     -webkit-backdrop-filter: saturate(160%) blur(14px);
     backdrop-filter: saturate(160%) blur(14px);
+  }
+
+  .shopify-section-group-header-group:has(site-header) {
+    top: var(--announce-height, 0px);
+  }
+
+  .shopify-section-group-header-group:has(.d-annuncio) {
+    z-index: 11;
   }
 
   site-header {
@@ -396,7 +407,7 @@
   .site-header__drawer-panel {
     position: absolute;
     z-index: 20;
-    top: var(--header-height);
+    top: var(--header-row);
     left: 0;
     right: 0;
     display: flex;

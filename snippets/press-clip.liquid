@@ -1,0 +1,141 @@
+{%- doc -%}
+  A press clipping card: the newspaper page as a thumbnail that opens full
+  size in a new tab, and beside it the paper, the date, the headline, a short
+  summary in our own words and a link to read it. Articles write the same
+  markup by hand in their body (class "press-clip"), so the look is shared.
+
+  @param {image} image - The scanned page or clipping (from Files)
+  @param {string} source - The newspaper, e.g. "Corriere dell'Umbria"
+  @param {string} [date] - Date line, e.g. "9 settembre 2026 · pagina 11"
+  @param {string} title - The headline
+  @param {string} [text] - A short summary, written by us
+  @param {string} [eyebrow] - Small line above, e.g. "Ne ha parlato"
+  @param {string} [link_label] - Link text, e.g. "Leggi l'articolo"
+
+  @example
+  {% render 'press-clip', image: section.settings.image, source: 'Corriere dell'Umbria', title: 'Il mio sogno?' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign full_url = image | image_url: width: 2400
+  assign alt = image.alt
+  if alt == blank
+    assign alt = source | append: ': ' | append: title
+  endif
+-%}
+
+<figure class="press-clip">
+  <a class="press-clip__media" href="{{ full_url }}" target="_blank" rel="noopener">
+    {{
+      image
+      | image_url: width: 900
+      | image_tag: widths: '300, 450, 600, 900', sizes: '(min-width: 750px) 18rem, 60vw', loading: 'lazy', alt: alt
+    }}
+  </a>
+  <figcaption class="press-clip__body">
+    {% if eyebrow != blank %}
+      <p class="press-clip__eyebrow">{{ eyebrow }}</p>
+    {% endif %}
+    <p class="press-clip__source">
+      {{ source }}
+      {%- if date != blank %} · {{ date }}{% endif -%}
+    </p>
+    <p class="press-clip__title">{{ title }}</p>
+    {% if text != blank %}
+      <p class="press-clip__text">{{ text }}</p>
+    {% endif %}
+    {% if link_label != blank %}
+      <a class="press-clip__link" href="{{ full_url }}" target="_blank" rel="noopener">
+        {{- link_label }} <span aria-hidden="true">→</span>
+      </a>
+    {% endif %}
+  </figcaption>
+</figure>
+
+{% stylesheet %}
+  .press-clip {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 2.75rem);
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border-radius: var(--radius-media);
+    background-color: var(--color-surface, rgb(43 36 26 / 0.05));
+  }
+
+  .press-clip__media {
+    display: block;
+    overflow: hidden;
+    border-radius: calc(var(--radius-media) * 0.6);
+    background-color: #fff;
+    box-shadow: 0 10px 28px rgb(43 36 26 / 0.16);
+    transform: rotate(-1.2deg);
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .press-clip__media:hover {
+    transform: rotate(0deg) scale(1.02);
+  }
+
+  .press-clip__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .press-clip__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .press-clip__body p {
+    margin: 0;
+  }
+
+  .press-clip__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .press-clip__source {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .press-clip__title {
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+    line-height: 1.2;
+  }
+
+  .press-clip__text {
+    font-size: 0.9375rem;
+  }
+
+  .press-clip__link {
+    align-self: flex-start;
+    margin-top: 0.25rem;
+    color: var(--color-foreground);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 46.99em) {
+    .press-clip {
+      grid-template-columns: 1fr;
+    }
+
+    .press-clip__media {
+      max-width: 15rem;
+    }
+  }
+{% endstylesheet %}

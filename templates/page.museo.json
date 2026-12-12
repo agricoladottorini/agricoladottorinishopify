@@ -208,10 +208,37 @@
         "anchor": "visita",
         "background": "d-bg--base"
       }
+    },
+    "stampa": {
+      "type": "dottorini-stampa",
+      "blocks": {
+        "corriere": {
+          "type": "clip",
+          "settings": {
+            "image": "shopify://shop_images/stampa-corriere-umbria-2026-09-09-museo.jpg",
+            "source": "Corriere dell'Umbria",
+            "date": "9 settembre 2026 · pagina 11",
+            "title": "«Il mio sogno? Un museo della civiltà contadina»",
+            "text": "Alvaro Angeleri è venuto a trovare Giuseppe in azienda, tra le trebbie e il capannone che diventerà il museo. Nell'intervista Giuseppe racconta la passione nata da ragazzo alla guida della mietitrebbia, gli oltre 400 oggetti raccolti negli anni insieme ad Antonella e alle figlie, e il desiderio di far vedere ai più giovani come vivevano i loro nonni."
+          }
+        }
+      },
+      "block_order": [
+        "corriere"
+      ],
+      "settings": {
+        "label": "Rassegna stampa",
+        "heading": "Hanno parlato di noi",
+        "eyebrow": "Ne ha parlato",
+        "link_label": "Leggi l'articolo",
+        "anchor": "stampa",
+        "background": "d-bg--tint"
+      }
     }
   },
   "order": [
     "intro",
+    "stampa",
     "collezione",
     "visita"
   ]

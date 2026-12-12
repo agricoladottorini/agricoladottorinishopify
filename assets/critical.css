@@ -401,11 +401,19 @@ html #shopify-pc__prefs {
     navigation: auto;
   }
 
-  .shopify-section-group-header-group {
+  /* Every section of the header group is its own element, and a
+     view-transition-name must be unique: the header and the event band get
+     one each */
+  .shopify-section-group-header-group:has(site-header) {
     view-transition-name: site-header;
   }
 
-  ::view-transition-group(site-header) {
+  .shopify-section-group-header-group:has(.d-annuncio) {
+    view-transition-name: site-announce;
+  }
+
+  ::view-transition-group(site-header),
+  ::view-transition-group(site-announce) {
     animation: none;
   }
 

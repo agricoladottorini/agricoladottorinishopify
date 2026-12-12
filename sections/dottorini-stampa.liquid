@@ -1,0 +1,85 @@
+{% comment %}
+  Press: one or more newspaper clippings, each a card with the page as a
+  thumbnail (opens full size), the paper, the date, the headline and a short
+  summary written by us. Used on the museum page for the Corriere
+  dell'Umbria interview. Clippings are blocks; the section shows nothing
+  until one has an image.
+{% endcomment %}
+
+<div class="section-band full-width {{ section.settings.background }}">
+  <div class="d-stampa section-band__inner section-space" id="{{ section.settings.anchor | default: 'stampa' | handleize }}">
+    {% render 'section-label', label: section.settings.label %}
+    {% if section.settings.heading != blank %}
+      <h2 class="d-stampa__heading">{{ section.settings.heading }}</h2>
+    {% endif %}
+
+    <div class="d-stampa__list">
+      {% for block in section.blocks %}
+        {% if block.settings.image %}
+          <div class="reveal" {{ block.shopify_attributes }}>
+            {% render 'press-clip',
+              image: block.settings.image,
+              source: block.settings.source,
+              date: block.settings.date,
+              title: block.settings.title,
+              text: block.settings.text,
+              eyebrow: section.settings.eyebrow,
+              link_label: section.settings.link_label
+            %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .d-stampa__heading {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  }
+
+  .d-stampa__list {
+    display: grid;
+    gap: 1.25rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Dottorini Rassegna stampa",
+  "tag": "section",
+  "class": "d-stampa-section",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Section name", "default": "Rassegna stampa" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Hanno parlato di noi" },
+    { "type": "text", "id": "eyebrow", "label": "Line above each clipping", "default": "Ne ha parlato" },
+    { "type": "text", "id": "link_label", "label": "Link text", "default": "Leggi l'articolo" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "stampa" },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "default": "d-bg--base",
+      "options": [
+        { "value": "d-bg--base", "label": "Default" },
+        { "value": "d-bg--tint", "label": "Tinted" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "clip",
+      "name": "Clipping",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Page or clipping" },
+        { "type": "text", "id": "source", "label": "Newspaper", "default": "Corriere dell'Umbria" },
+        { "type": "text", "id": "date", "label": "Date line", "info": "For example: 9 settembre 2026 · pagina 11" },
+        { "type": "text", "id": "title", "label": "Headline" },
+        { "type": "textarea", "id": "text", "label": "Summary", "info": "A few lines in our own words." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Dottorini Rassegna stampa" }]
+}
+{% endschema %}

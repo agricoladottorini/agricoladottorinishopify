@@ -44,6 +44,14 @@
               {% elsif section.settings.press_name != blank %}
                 {{ section.settings.press_name }}
               {% endif %}
+              {% if section.settings.press_2_name != blank %}
+                {{ section.settings.press_and }}
+                {% if section.settings.press_2_link != blank %}
+                  <a href="{{ section.settings.press_2_link }}">{{ section.settings.press_2_name }}</a>
+                {%- else -%}
+                  {{ section.settings.press_2_name }}
+                {%- endif %}
+              {% endif %}
             </p>
           {% endif %}
         </div>
@@ -196,6 +204,9 @@
     { "type": "text", "id": "press_label", "label": "Press line", "info": "Leave blank to hide.", "default": "Ne ha parlato" },
     { "type": "text", "id": "press_name", "label": "Press name" },
     { "type": "url", "id": "press_link", "label": "Press link" },
+    { "type": "text", "id": "press_and", "label": "Word between the two names", "default": "e" },
+    { "type": "text", "id": "press_2_name", "label": "Second press name" },
+    { "type": "text", "id": "press_2_link", "label": "Second press link", "info": "Opens in the same tab, e.g. the clipping inside the article." },
     { "type": "text", "id": "anchor", "label": "Anchor", "default": "eventi" },
     {
       "type": "select",
