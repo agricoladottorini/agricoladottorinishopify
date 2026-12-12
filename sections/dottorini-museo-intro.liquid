@@ -164,7 +164,7 @@
     inset: 0;
     margin: 0;
     opacity: 0;
-    transition: opacity 1.4s var(--ease-out);
+    transition: opacity 1.1s var(--ease-out);
   }
 
   .d-mintro__slide.is-active {
@@ -181,7 +181,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .d-mintro__slide img {
       transform: scale(1.06);
-      transition: transform 7s linear;
+      transition: transform 5.5s linear;
     }
 
     .d-mintro__slide.is-active img {
@@ -378,7 +378,7 @@
     { "type": "image_picker", "id": "image_main", "label": "Photo 1", "info": "Portraits take turns in one 2:3 frame. Upright photos work best." },
     { "type": "image_picker", "id": "image_second", "label": "Photo 2" },
     { "type": "image_picker", "id": "image_third", "label": "Photo 3" },
-    { "type": "range", "id": "interval", "label": "Seconds per photo", "min": 3, "max": 12, "step": 1, "unit": "s", "default": 6 },
+    { "type": "range", "id": "interval", "label": "Seconds per photo", "min": 3, "max": 12, "step": 0.5, "unit": "s", "default": 4.5 },
     { "type": "text", "id": "story_label", "label": "Story heading", "default": "Chi sono" },
     { "type": "richtext", "id": "story", "label": "Story" },
     { "type": "text", "id": "signature", "label": "Signature", "default": "Giuseppe Belardi Dottorini" },
