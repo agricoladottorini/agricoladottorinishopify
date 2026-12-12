@@ -1,6 +1,9 @@
 {% doc %}
-  Renders a product card with image, title and price. The whole card links
-  to the product page — there's no buy control on it.
+  Renders a product card with image, title, price and a quick add button.
+  Image and title link to the product page. The button adds the first
+  available variant straight to the cart and opens the cart drawer; a product
+  with several formats links to its page instead, a sold out one shows a
+  disabled button. Without JavaScript the form posts to the cart page.
 
   @param {product} product - The product to render
   @param {string} [image_fit] - 'contain' or 'cover', defaults to 'contain'
@@ -53,16 +56,50 @@
       {% endunless %}
     </div>
 
-    <p class="product-card__price">
-      {% if product.compare_at_price > product.price %}
-        <s class="product-card__compare">{{ product.compare_at_price | money }}</s>
-      {% endif %}
-      {% if product.price_varies %}
-        da {{ product.price_min | money }}
+    <div class="product-card__buy">
+      <p class="product-card__price">
+        {% if product.compare_at_price > product.price %}
+          <s class="product-card__compare">{{ product.compare_at_price | money }}</s>
+        {% endif %}
+        {% if product.price_varies %}
+          da {{ product.price_min | money }}
+        {% else %}
+          {{ product.price | money }}
+        {% endif %}
+      </p>
+
+      {%- liquid
+        assign variant = product.selected_or_first_available_variant
+        assign add_label = 'dottorini.products.add_to_cart' | t | append: ': ' | append: product.title
+      -%}
+      {% if product.available == false %}
+        <button type="button" class="button button--small product-card__add" disabled>
+          {{ 'dottorini.products.sold_out' | t }}
+        </button>
+      {% elsif product.has_only_default_variant == false and product.variants.size > 1 %}
+        <a class="button button--small product-card__add" href="{{ product.url }}">
+          {{ 'dottorini.products.choose' | t }}
+        </a>
       {% else %}
-        {{ product.price | money }}
+        <quick-add
+          data-adding="{{ 'dottorini.products.adding' | t | escape }}"
+          data-added="{{ 'dottorini.products.added' | t | escape }}"
+          data-error="{{ 'dottorini.products.add_error' | t | escape }}"
+        >
+          {% form 'product', product, class: 'product-card__form', novalidate: 'novalidate' %}
+            <input type="hidden" name="id" value="{{ variant.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="button button--small product-card__add" aria-label="{{ add_label | escape }}">
+              <svg class="product-card__add-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span data-label>{{ 'dottorini.products.add' | t }}</span>
+            </button>
+          {% endform %}
+          <p class="product-card__error" role="status" hidden></p>
+        </quick-add>
       {% endif %}
-    </p>
+    </div>
   </div>
 </article>
 
@@ -144,4 +181,93 @@
     margin-right: 0.35rem;
     color: var(--color-muted);
   }
+
+  /* Price on the left, quick add on the right, kept at the card's foot */
+  .product-card__buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+  }
+
+  quick-add {
+    display: block;
+  }
+
+  .product-card__add {
+    position: relative;
+    z-index: 1;
+  }
+
+  .product-card__add-icon {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  quick-add.is-busy .product-card__add {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  quick-add.is-added .product-card__add-icon {
+    transform: rotate(45deg) scale(0);
+  }
+
+  .product-card__error {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-error);
+  }
 {% endstylesheet %}
+
+{% javascript %}
+  // Quick add on product cards: posts the form to the cart, then lets the cart
+  // drawer refresh itself and open (it listens for "cart:updated").
+  class QuickAdd extends HTMLElement {
+    connectedCallback() {
+      this.form = this.querySelector('form');
+      this.button = this.querySelector('button[type="submit"]');
+      this.label = this.querySelector('[data-label]');
+      this.error = this.querySelector('.product-card__error');
+      this.form?.addEventListener('submit', (event) => this.add(event));
+    }
+
+    async add(event) {
+      event.preventDefault();
+      if (this.classList.contains('is-busy')) return;
+      const idle = this.label.textContent;
+      this.classList.add('is-busy');
+      this.error.hidden = true;
+      this.label.textContent = this.dataset.adding;
+      try {
+        const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/add.js`, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(this.form),
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(payload?.description || this.dataset.error);
+
+        this.classList.add('is-added');
+        this.label.textContent = this.dataset.added;
+        document.dispatchEvent(new CustomEvent('cart:updated', { detail: payload }));
+        setTimeout(() => {
+          this.classList.remove('is-added');
+          this.label.textContent = idle;
+        }, 2000);
+      } catch (error) {
+        this.label.textContent = idle;
+        this.error.textContent = error.message || this.dataset.error;
+        this.error.hidden = false;
+      } finally {
+        this.classList.remove('is-busy');
+      }
+    }
+  }
+
+  if (!customElements.get('quick-add')) customElements.define('quick-add', QuickAdd);
+{% endjavascript %}

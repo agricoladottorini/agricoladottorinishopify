@@ -15,7 +15,7 @@
 -%}
 
 {% if section.settings.show and latest != blank and on_event == false %}
-  <a class="d-annuncio" href="{% render 'localized-url', url: latest.url %}">
+  <a class="d-annuncio full-width" href="{% render 'localized-url', url: latest.url %}">
     <span class="d-annuncio__eyebrow">
       {{- section.settings.eyebrow }} ·
       {% render 'event-date', article: latest -%}

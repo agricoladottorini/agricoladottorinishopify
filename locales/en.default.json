@@ -59,7 +59,14 @@
     },
     "products": {
       "empty": "No products to show.",
-      "empty_hint": "Choose two products in this section's settings."
+      "empty_hint": "Choose two products in this section's settings.",
+      "add_to_cart": "Add to cart",
+      "add": "Add",
+      "adding": "Adding…",
+      "added": "Added",
+      "sold_out": "Sold out",
+      "choose": "Choose a size",
+      "add_error": "We couldn't add it. Please try again."
     },
     "footer": {
       "pec": "Certified email (PEC)",

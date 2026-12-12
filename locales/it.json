@@ -59,7 +59,14 @@
     },
     "products": {
       "empty": "Nessun prodotto da mostrare.",
-      "empty_hint": "Scegli due prodotti nelle impostazioni di questa sezione."
+      "empty_hint": "Scegli due prodotti nelle impostazioni di questa sezione.",
+      "add_to_cart": "Aggiungi al carrello",
+      "add": "Aggiungi",
+      "adding": "Aggiungo…",
+      "added": "Aggiunto",
+      "sold_out": "Esaurito",
+      "choose": "Scegli il formato",
+      "add_error": "Non siamo riusciti ad aggiungerlo. Riprova."
     },
     "footer": {
       "pec": "PEC",
